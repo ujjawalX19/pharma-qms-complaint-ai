@@ -1,0 +1,21 @@
+CUSTOMER COMPLAINT INTAKE FORM
+
+Complaint Source: Customer Portal
+Customer Name: Harbour Pharmacy Chain
+Product Name: Amoxicillin Capsules
+Product Strength: 250 mg
+Batch/Lot Number: AMX-2510-204
+Manufacturing Date: 15/10/2025
+Expiry Date: 14/10/2027
+Quantity Affected: 60 boxes
+Complaint Date: 05/12/2025
+
+Our dispensing pharmacist identified that the secondary carton for the above
+batch displays the storage condition as "Store below 30 degrees C" while the
+approved artwork and the primary label both state "Store below 25 degrees C".
+The discrepancy affects the entire consignment of 60 boxes received on
+28 November 2025. The product itself appears conforming and no quality defect
+of the capsules has been observed.
+
+We have withheld the stock from dispensing. Please confirm whether the cartons
+were printed against a superseded artwork version and advise on replacement.

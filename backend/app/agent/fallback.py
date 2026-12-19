@@ -28,9 +28,12 @@ _TYPE_KEYWORDS: list[tuple[str, tuple[str, ...]]] = [
     ("Contamination / Foreign Matter",
      ("contamin", "foreign", "particle", "particulate", "black spot", "fiber", "fibre", "insect")),
     ("Packaging Defect",
-     ("packag", "seal", "blister", "carton", "leak", "cap", "bottle", "damaged container")),
+     # "cap" is deliberately absent: it matches "capsule" and "capacity".
+     ("packag", "seal", "blister", "carton", "leak", "closure", "bottle",
+      "damaged container")),
     ("Labelling Error",
-     ("label", "mislabel", "artwork", "printing", "barcode", "text error")),
+     ("label", "mislabel", "artwork", "printing", "printed", "barcode",
+      "text error", "insert")),
     ("Adverse Event",
      ("adverse", "side effect", "reaction", "hospitali", "patient harm", "injury")),
     ("Short Supply / Quantity Discrepancy",
@@ -75,12 +78,34 @@ def _find_labelled(text: str, patterns: list[str]) -> str | None:
     return None
 
 
+# "No adverse events have been reported" must not read as an adverse event.
+_NEGATED_SAFETY = re.compile(
+    r"\b(?:no|not|without|never|nor)\b[^.!?]{0,80}?"
+    r"\b(adverse|injury|injuries|harm|hospitali\w*|death|fatal\w*|patient\s+complaint\w*)\b",
+    re.IGNORECASE,
+)
+
+
+def _strip_negated_safety(text: str) -> str:
+    """Drop sentences that explicitly deny a patient-safety event."""
+    sentences = re.split(r"(?<=[.!?])\s+", text)
+    return " ".join(s for s in sentences if not _NEGATED_SAFETY.search(s))
+
+
 def _classify(text: str, table: list[tuple[str, tuple[str, ...]]], default: str) -> str:
+    """Score every category by keyword hits and take the strongest.
+
+    First-match-wins misreads documents that mention several categories -
+    a labelling complaint almost always says "carton" too - so the category
+    with the most distinct keyword matches wins, ties broken by table order.
+    """
     lowered = text.lower()
+    best_label, best_score = default, 0
     for label, keywords in table:
-        if any(k in lowered for k in keywords):
-            return label
-    return default
+        score = sum(1 for k in keywords if k in lowered)
+        if score > best_score:
+            best_label, best_score = label, score
+    return best_label
 
 
 def detect_document_kind(text: str) -> str:
@@ -129,7 +154,10 @@ def extract_fields(text: str) -> dict[str, Any]:
             fields[key] = loose_dates.pop(0)
 
     fields["complaint_type"] = _classify(text, _TYPE_KEYWORDS, "Other")
-    fields["initial_severity"] = _classify(text, _SEVERITY_KEYWORDS, "Minor")
+    # Severity is scored on text with denied safety events removed.
+    fields["initial_severity"] = _classify(
+        _strip_negated_safety(text), _SEVERITY_KEYWORDS, "Minor"
+    )
     fields["priority"] = {"Critical": "High", "Major": "Medium", "Minor": "Low"}[
         fields["initial_severity"]
     ]
@@ -147,7 +175,7 @@ def assess_risk(text: str, fields: dict[str, Any]) -> dict[str, Any]:
     severity = fields.get("initial_severity") or "Minor"
     score = {"Critical": 85, "Major": 60, "Minor": 30}.get(severity, 30)
 
-    lowered = text.lower()
+    lowered = _strip_negated_safety(text).lower()
     if any(k in lowered for k in ("adverse", "hospitali", "injury", "death")):
         score += 10
     if any(k in lowered for k in ("sterile", "injection", "parenteral", "iv ")):
