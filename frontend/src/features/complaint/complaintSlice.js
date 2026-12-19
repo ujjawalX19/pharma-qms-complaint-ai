@@ -83,6 +83,11 @@ const complaintSlice = createSlice({
     applyExtraction(state, action) {
       const extracted = action.payload || {};
       const filled = [];
+      // Each document is a new complaint: start blank so a value the new one
+      // lacks is never carried over from the previous customer or batch.
+      state.fields = { ...EMPTY_FIELDS };
+      state.savedComplaint = null;
+      state.error = null;
       Object.keys(EMPTY_FIELDS).forEach((key) => {
         const value = extracted[key];
         if (value !== null && value !== undefined && value !== "") {

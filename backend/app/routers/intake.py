@@ -94,7 +94,8 @@ def paste_text(payload: PasteRequest, db: Session = Depends(get_db)) -> IntakeRe
 _CHAT_SYSTEM = """You are the AI Copilot inside a pharmaceutical QMS Customer
 Complaint module. Answer the quality officer's question using only the
 complaint data provided. Be concise and factual. If the data does not contain
-the answer, say so plainly rather than guessing."""
+the answer, say so plainly rather than guessing. Reply in plain sentences with
+no Markdown: the chat panel shows text as is."""
 
 
 @router.post("/chat", response_model=ChatResponse)
@@ -126,4 +127,4 @@ def chat(payload: ChatRequest) -> ChatResponse:
             ),
             used_llm=False,
         )
-    return ChatResponse(answer=answer, used_llm=True)
+    return ChatResponse(answer=answer.replace("**", ""), used_llm=True)
