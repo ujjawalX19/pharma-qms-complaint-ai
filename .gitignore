@@ -17,3 +17,7 @@ dist/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local dev databases
+*.db
+*.sqlite3
