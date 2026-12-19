@@ -108,6 +108,9 @@ npm run dev
 
 Open <http://localhost:5173>. Vite proxies `/api` to port 8000.
 
+> The container publishes Postgres on host port **5433**, not 5432, because a
+> locally installed Postgres service commonly occupies 5432.
+
 ---
 
 ## API

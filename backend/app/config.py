@@ -8,7 +8,7 @@ class Settings(BaseSettings):
 
     # --- Database -------------------------------------------------------
     database_url: str = (
-        "postgresql+psycopg2://aivoa:aivoa@localhost:5432/aivoa_complaints"
+        "postgresql+psycopg2://aivoa:aivoa@localhost:5433/aivoa_complaints"
     )
 
     # --- Groq LLM -------------------------------------------------------
