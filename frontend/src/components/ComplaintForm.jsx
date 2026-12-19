@@ -6,6 +6,7 @@
 import { useDispatch, useSelector } from "react-redux";
 
 import { resetForm, saveComplaint, setField } from "../features/complaint/complaintSlice";
+import { RefreshIcon, SaveIcon } from "./icons";
 import { resetIntake } from "../features/intake/intakeSlice";
 
 const PLACEHOLDER = "Awaiting AI extraction...";
@@ -186,7 +187,7 @@ export default function ComplaintForm() {
 
       <footer className="form-actions">
         <button type="button" className="btn btn-ghost" onClick={handleReset}>
-          <span aria-hidden="true">&#8634;</span> Reset Form
+          <RefreshIcon /> Reset Form
         </button>
         <button
           type="button"
@@ -194,7 +195,7 @@ export default function ComplaintForm() {
           disabled={saving}
           onClick={() => dispatch(saveComplaint())}
         >
-          <span aria-hidden="true">&#128190;</span>{" "}
+          <SaveIcon />
           {saving ? "Saving..." : "Save Complaint"}
         </button>
       </footer>

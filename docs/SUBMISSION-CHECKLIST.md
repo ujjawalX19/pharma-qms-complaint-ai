@@ -13,7 +13,7 @@ Submission form: <https://forms.gle/jdbgLTnuS6EAMSAP6>
 | Redux for state management | Done | `features/complaint`, `features/intake` |
 | Python + FastAPI | Done | `backend/app/main.py` |
 | LangGraph agent framework | Done | `backend/app/agent/graph.py` |
-| Groq `gemma2-9b-it` | Wired | `backend/app/services/llm.py` — **needs your key** |
+| Groq LLM | Done | `openai/gpt-oss-120b` — `gemma2-9b-it` is decommissioned, see README |
 | MySQL / Postgres | Done | Postgres 16, verified |
 | Google Inter font | Done | `frontend/index.html` |
 
@@ -45,47 +45,35 @@ Not implemented: Root Cause Recommendation, CAPA Recommendation.
 
 ## Steps left — in order
 
-### 1. Groq API key
+### 1. Groq API key — DONE
 
-1. Sign up at <https://console.groq.com>
-2. Create an API key
-3. Paste it into `backend/.env` as `GROQ_API_KEY=gsk_...`
-4. Restart the backend
+Key is in `backend/.env` (gitignored). The LLM path is verified working.
 
-**Never commit `.env`.** It is gitignored; keep it that way.
+**Rotate this key after the interview** if it was ever shared outside your
+machine.
 
-### 2. Verify the LLM path
+### 2. LLM path — VERIFIED
 
-This has **not been exercised yet** — every test so far ran on the rule-based
-fallback. Once the key is in:
+All three samples extract 14/14 fields through `openai/gpt-oss-120b`, risk
+assessment parses, chat answers and correctly refuses to invent data that
+isn't in the complaint.
 
-```bash
-curl http://localhost:8000/api/health     # expect "llm_enabled": true
-```
+Note for the interview: `gemma2-9b-it` is decommissioned and
+`llama-3.3-70b-versatile` is not accessible on this key. Be ready to explain
+this — it's a legitimate finding, not a shortcut. See README > Model selection.
 
-Then run all three samples through the UI and confirm:
+### 3. Push to GitHub — DONE
 
-- The trace line reads `gemma2-9b-it`, not `rule-based fallback`
-- Extraction still fills all 14 fields
-- The risk card still renders (model JSON parsed cleanly)
-- The chat box answers a question such as
-  "Which batch is affected and why is this critical?"
+Repository: <https://github.com/ujjawalX19/pharma-qms-complaint-ai> (public)
 
-If the model returns unparseable JSON the app silently falls back — so check
-the trace line, not just that the screen looks right.
-
-### 3. Push to GitHub
+To push later changes:
 
 ```bash
 cd "D:/Sem 5/aivoa-complaint-system"
-gh repo create aivoa-complaint-management --public --source=. --remote=origin --push
+git add -A && git commit -m "..." && git push
 ```
 
-Then confirm `.env` is **not** in the repo:
-
-```bash
-git ls-files | grep -i env     # should show only .env.example
-```
+`.env` is gitignored and confirmed absent from the remote.
 
 ### 4. Record both videos
 
@@ -121,5 +109,5 @@ solution live.
 - The model returns malformed JSON in production — what happens, and how would
   you detect it rather than silently falling back?
 - How would you make this 21 CFR Part 11 compliant?
-- Why is `gemma2-9b-it` a reasonable choice here, and when would you move to
-  `llama-3.3-70b-versatile`?
+- The assignment mandated `gemma2-9b-it`. What did you do when it turned out to
+  be decommissioned, and how did you verify that?

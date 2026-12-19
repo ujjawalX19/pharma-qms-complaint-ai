@@ -73,6 +73,21 @@ def _note(state: ComplaintState, name: str) -> list[str]:
     return [*state.get("trace", []), name]
 
 
+# Models answer "unknown" / "not specified" / "other" instead of null. Treated
+# as absent so the rule-based inference fills the gap. complaint_type is
+# exempt because "Other" is one of its legitimate enum values.
+_FILLER = {
+    "", "null", "none", "n/a", "na", "unknown", "not specified", "not stated",
+    "not provided", "not mentioned", "other", "-", "tbd",
+}
+
+
+def _clean(field: str, value: Any) -> Any:
+    if field == "complaint_type" or not isinstance(value, str):
+        return value
+    return None if value.strip().lower() in _FILLER else value.strip()
+
+
 # --------------------------------------------------------------------------
 # 1. ingest - normalise the incoming text
 # --------------------------------------------------------------------------
@@ -108,7 +123,7 @@ def extract(state: ComplaintState) -> dict[str, Any]:
     if isinstance(parsed, dict):
         used_llm = True
         # Keep the model's answer, but fill any null it left from the rules.
-        merged = {k: parsed.get(k) for k in FORM_FIELDS}
+        merged = {k: _clean(k, parsed.get(k)) for k in FORM_FIELDS}
         for key, value in rule_based.items():
             if merged.get(key) in (None, "", []) and value not in (None, ""):
                 merged[key] = value

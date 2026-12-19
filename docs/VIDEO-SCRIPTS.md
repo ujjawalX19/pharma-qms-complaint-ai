@@ -24,6 +24,16 @@ readable at YouTube/Drive compression.
 
 ## Video 1 — Working demonstration (~6 min)
 
+### Say this about the model, in video 2
+
+> "The brief specifies `gemma2-9b-it`. Groq has decommissioned that model — the
+> API returns `model_decommissioned`. The suggested alternative
+> `llama-3.3-70b-versatile` returns a 404 on my key, so I probed what the key
+> could actually reach and settled on `openai/gpt-oss-120b`, still on Groq.
+> It's one config value, so it swaps back in a line."
+
+Show the real 400 and 404 responses on screen — that's stronger than saying it.
+
 ### 0:00–0:40 · Frame the problem
 
 > "Under GMP, every customer complaint about a marketed batch has to be
@@ -43,8 +53,8 @@ Drag `backend/samples/complaint_email_contamination.txt` onto the drop zone.
 Narrate while the progress bar advances:
 
 > "The progress indicator is tracking the four LangGraph nodes — ingest,
-> extract, validate, risk_assess. Note the trace line underneath; it names the
-> path that actually ran."
+> extract, validate, risk_assess. The trace line underneath names the model
+> that actually ran, so a fallback is visible rather than hidden."
 
 When the form populates, call out:
 - All 14 fields filled; AI-filled fields carry a blue left edge

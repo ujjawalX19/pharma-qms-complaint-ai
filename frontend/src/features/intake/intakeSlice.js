@@ -18,7 +18,7 @@ import { applyExtraction } from "../complaint/complaintSlice";
  */
 export const STAGES = [
   { at: 10, label: "Reading document content..." },
-  { at: 35, label: "Extracting complaint fields with gemma2-9b-it..." },
+  { at: 35, label: "Extracting complaint fields..." },
   { at: 65, label: "Validating completeness against QMS requirements..." },
   { at: 85, label: "Running AI Copilot risk assessment..." },
 ];
@@ -31,6 +31,7 @@ const initialState = {
   sourceText: null,
   documentKind: null,
   usedLlm: false,
+  modelUsed: null,
   trace: [],
   risk: null,
   completenessScore: 0,
@@ -95,6 +96,7 @@ function intakeFulfilled(state, action) {
   state.documentKind = r.document_kind;
   state.sourceFilename = r.source_filename;
   state.usedLlm = r.used_llm;
+  state.modelUsed = r.model_used || (r.used_llm ? "LLM" : "rule-based fallback");
   state.trace = r.trace || [];
   state.risk = r.risk || null;
   state.completenessScore = r.completeness_score ?? 0;

@@ -47,6 +47,7 @@ class IntakeResult(BaseModel):
     document_kind: str | None = None
     source_filename: str | None = None
     used_llm: bool = False
+    model_used: str | None = None
     trace: list[str] = Field(default_factory=list)
     errors: list[str] = Field(default_factory=list)
     duplicate_of: list[str] = Field(default_factory=list)

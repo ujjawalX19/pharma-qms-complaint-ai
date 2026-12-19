@@ -210,6 +210,13 @@ textarea.control {
   color: #991b1b;
 }
 
+/* icons sit on the text baseline rather than floating */
+.btn svg,
+.paste-btn svg,
+.send-btn svg {
+  flex: none;
+}
+
 /* ---------- buttons ---------- */
 .form-actions {
   display: flex;
@@ -284,7 +291,8 @@ textarea.control {
 }
 
 .sparkle {
-  font-size: 17px;
+  display: inline-flex;
+  color: var(--blue);
 }
 
 .beta-chip {
@@ -322,7 +330,7 @@ textarea.control {
 }
 
 .upload-icon {
-  font-size: 22px;
+  display: inline-flex;
   color: var(--muted);
 }
 
@@ -395,8 +403,14 @@ textarea.control {
   margin-top: 10px;
 }
 
+.formats-note svg {
+  flex: none;
+  margin-top: 1px;
+}
+
 .formats-note {
   display: flex;
+  align-items: flex-start;
   gap: 10px;
   margin-top: 16px;
   padding: 13px 15px;
@@ -488,9 +502,17 @@ textarea.control {
 }
 
 .insight-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
   margin: 8px 0 0;
   font-size: 12.5px;
   line-height: 1.5;
+}
+
+.insight-note svg {
+  flex: none;
+  margin-top: 1px;
 }
 
 .insight-note.warn {
@@ -655,8 +677,18 @@ textarea.control {
 
 .bot {
   flex: none;
-  font-size: 17px;
-  line-height: 2.2;
+  width: 26px;
+  height: 26px;
+  margin-top: 2px;
+  border-radius: 7px;
+  background: #dbeafe;
+  color: var(--blue);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .thinking {
@@ -692,7 +724,9 @@ textarea.control {
   border-radius: 9px;
   background: var(--blue);
   color: #fff;
-  font-size: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
 }
 

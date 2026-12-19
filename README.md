@@ -34,7 +34,7 @@ decision — every extracted field stays editable.
 | Frontend | React 18 + Redux Toolkit, Vite, Inter |
 | Backend | Python 3.11, FastAPI |
 | AI agent | LangGraph |
-| LLM | Groq `gemma2-9b-it` |
+| LLM | Groq — see *Model selection* below |
 | Database | PostgreSQL 16 (SQLAlchemy 2.0) |
 
 ---
@@ -56,6 +56,30 @@ START → ingest → extract → validate ─┬─(complete)→ risk_assess →
 `validate` is a **conditional edge**: if extraction yielded nothing usable the
 graph short-circuits to `END` rather than asking the model to risk-assess an
 empty complaint.
+
+### Model selection
+
+The assignment specifies Groq `gemma2-9b-it`. **That model has been
+decommissioned by Groq** and now returns:
+
+```
+400 model_decommissioned: The model `gemma2-9b-it` has been decommissioned
+and is no longer supported.
+```
+
+The assignment's suggested alternative, `llama-3.3-70b-versatile`, returns
+`404 model_not_found` on the API key used here, as do the other Llama and Qwen
+models — this key only has access to the `openai/gpt-oss-*` family.
+
+The default is therefore **`openai/gpt-oss-120b`**, which is a Groq-hosted
+model and satisfies the "LLMs: utilize Groq" requirement. The model is a single
+config value (`GROQ_MODEL` in `.env`), so switching back to `gemma2-9b-it` or
+to `llama-3.3-70b-versatile` is a one-line change if either becomes available
+on your key.
+
+Verified working on `openai/gpt-oss-120b`: all 14 fields extracted from all
+three sample documents, risk assessment returned as parseable JSON, and the
+copilot chat answering grounded questions.
 
 ### Running without an API key
 

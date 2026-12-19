@@ -34,9 +34,11 @@ def _find_duplicates(db: Session, batch_number: str | None) -> list[str]:
 
 def _to_result(state: dict, db: Session, source_filename: str | None) -> IntakeResult:
     fields = state.get("fields") or {}
+    risk = state.get("risk") or {}
     return IntakeResult(
         fields=fields,
         risk=state.get("risk"),
+        model_used=risk.get("model_used") or ("rule-based" if not state.get("used_llm") else None),
         missing_fields=state.get("missing_fields", []),
         completeness_score=state.get("completeness_score", 0),
         document_kind=state.get("document_kind"),

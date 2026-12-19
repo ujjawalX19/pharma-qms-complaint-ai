@@ -16,6 +16,7 @@ import {
   uploadDocument,
 } from "../features/intake/intakeSlice";
 import RiskAssessment from "./RiskAssessment";
+import { AlertIcon, DocumentIcon, InfoIcon, SendIcon, SparkIcon, UploadIcon } from "./icons";
 
 const ACCEPT = ".pdf,.docx,.txt,.eml";
 
@@ -80,7 +81,7 @@ export default function IntakePanel() {
     <aside className="panel intake-panel">
       <header className="panel-head">
         <div className="assistant-title">
-          <span className="sparkle" aria-hidden="true">&#10024;</span>
+          <span className="sparkle"><SparkIcon /></span>
           <h2>AI Complaint Intake Assistant</h2>
         </div>
         <span className="beta-chip">BETA</span>
@@ -100,7 +101,7 @@ export default function IntakePanel() {
         tabIndex={0}
         onKeyDown={(e) => e.key === "Enter" && fileInput.current?.click()}
       >
-        <span className="upload-icon" aria-hidden="true">&#8679;</span>
+        <span className="upload-icon"><UploadIcon /></span>
         <p>
           Drag &amp; drop complaint document here
           <br />
@@ -119,7 +120,7 @@ export default function IntakePanel() {
 
       {!pasteOpen ? (
         <button type="button" className="paste-btn" onClick={() => setPasteOpen(true)}>
-          <span aria-hidden="true">&#128196;</span> Paste Complaint Text / Email
+          <DocumentIcon /> Paste Complaint Text / Email
         </button>
       ) : (
         <div className="paste-area">
@@ -142,7 +143,7 @@ export default function IntakePanel() {
       )}
 
       <div className="formats-note">
-        <span aria-hidden="true">&#9432;</span>
+        <InfoIcon />
         <div>
           Supported formats: PDF, DOCX, TXT, EML
           <br />
@@ -165,7 +166,7 @@ export default function IntakePanel() {
             <p className="trace">
               LangGraph: {intake.trace.join(" \u2192 ")}
               {" \u00b7 "}
-              {intake.usedLlm ? "gemma2-9b-it" : "rule-based fallback"}
+              {intake.modelUsed}
             </p>
           )}
         </div>
@@ -180,12 +181,16 @@ export default function IntakePanel() {
           </div>
           {intake.missingFields.length > 0 && (
             <p className="insight-note warn">
-              Missing: {intake.missingFields.join(", ")}
+              <AlertIcon />
+              <span>Missing: {intake.missingFields.join(", ")}</span>
             </p>
           )}
           {intake.duplicateOf.length > 0 && (
             <p className="insight-note warn">
-              Possible duplicate of {intake.duplicateOf.join(", ")} (same batch).
+              <AlertIcon />
+              <span>
+                Possible duplicate of {intake.duplicateOf.join(", ")} (same batch).
+              </span>
             </p>
           )}
         </div>
@@ -198,15 +203,13 @@ export default function IntakePanel() {
       <div className="transcript">
         {intake.messages.map((m, i) => (
           <div className={`bubble ${m.role}`} key={i}>
-            {m.role === "assistant" && (
-              <span className="bot" aria-hidden="true">&#129302;</span>
-            )}
+            {m.role === "assistant" && <span className="bot">AI</span>}
             <p>{m.text}</p>
           </div>
         ))}
         {intake.chatPending && (
           <div className="bubble assistant">
-            <span className="bot" aria-hidden="true">&#129302;</span>
+            <span className="bot">AI</span>
             <p className="thinking">Thinking...</p>
           </div>
         )}
@@ -221,7 +224,7 @@ export default function IntakePanel() {
           onChange={(e) => setQuestion(e.target.value)}
         />
         <button type="submit" className="send-btn" aria-label="Send" disabled={intake.chatPending}>
-          &#10148;
+          <SendIcon />
         </button>
       </form>
       <p className="disclaimer">AI responses may contain errors. Please verify information.</p>
