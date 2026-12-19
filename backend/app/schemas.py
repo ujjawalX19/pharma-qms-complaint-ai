@@ -37,11 +37,28 @@ class RiskOut(BaseModel):
     model_used: str | None = None
 
 
+class RootCauseOut(BaseModel):
+    category: str | None = None
+    hypothesis: str | None = None
+    confidence: str | None = None
+    investigation_step: str | None = None
+
+
+class CapaOut(BaseModel):
+    corrective_actions: list[str] = Field(default_factory=list)
+    preventive_actions: list[str] = Field(default_factory=list)
+    effectiveness_check: str | None = None
+    target_days: int | None = None
+    owner: str | None = None
+
+
 class IntakeResult(BaseModel):
     """What the AI Complaint Intake Assistant returns to the UI."""
 
     fields: ExtractedFields
     risk: RiskOut | None = None
+    root_causes: list[RootCauseOut] = Field(default_factory=list)
+    capa: CapaOut | None = None
     missing_fields: list[str] = Field(default_factory=list)
     completeness_score: int = 0
     document_kind: str | None = None

@@ -15,6 +15,7 @@ import {
   setSourceText,
   uploadDocument,
 } from "../features/intake/intakeSlice";
+import Recommendations from "./Recommendations";
 import RiskAssessment from "./RiskAssessment";
 import { AlertIcon, DocumentIcon, InfoIcon, SendIcon, SparkIcon, UploadIcon } from "./icons";
 
@@ -197,6 +198,7 @@ export default function IntakePanel() {
       )}
 
       <RiskAssessment risk={intake.risk} />
+      <Recommendations rootCauses={intake.rootCauses} capa={intake.capa} />
 
       {/* --- chat --- */}
       <h3 className="mini-title">AI Assistant</h3>

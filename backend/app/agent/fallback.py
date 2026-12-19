@@ -170,6 +170,90 @@ def extract_fields(text: str) -> dict[str, Any]:
     return fields
 
 
+# Probable root causes per complaint category, in the vocabulary a pharma
+# investigator would use (6M / Ishikawa categories).
+_ROOT_CAUSES: dict[str, list[tuple[str, str, str]]] = {
+    "Contamination / Foreign Matter": [
+        ("Equipment", "Wear or shedding of gaskets, seals or sieves on the milling/micronisation train"),
+        ("Environment", "Inadequate area segregation or HVAC filtration during processing"),
+        ("Method", "Ineffective line clearance between batches"),
+    ],
+    "Packaging Defect": [
+        ("Machine", "Sealing temperature, dwell time or pressure drifting out of validated range"),
+        ("Material", "Incoming foil or film not meeting specification"),
+        ("Method", "In-process seal integrity checks not performed at defined frequency"),
+    ],
+    "Labelling Error": [
+        ("Method", "Superseded artwork version released to the printing operation"),
+        ("Man", "Line clearance and label reconciliation not independently verified"),
+        ("Measurement", "No barcode or vision check before carton release"),
+    ],
+    "Adverse Event": [
+        ("Material", "Out-of-specification active content or impurity profile"),
+        ("Method", "Process parameter excursion affecting dissolution or potency"),
+    ],
+    "Short Supply / Quantity Discrepancy": [
+        ("Man", "Manual count error at packing or dispatch"),
+        ("Method", "Reconciliation step not enforced before shipment release"),
+    ],
+    "Documentation Error": [
+        ("Man", "Transcription error during batch record completion"),
+        ("Method", "No independent second-person review of released documents"),
+    ],
+}
+
+_DEFAULT_ROOT_CAUSES = [
+    ("Method", "Procedure gap in the operation associated with the defect"),
+    ("Man", "Training or verification gap at the point the defect was introduced"),
+]
+
+
+def recommend_root_causes(fields: dict[str, Any]) -> list[dict[str, Any]]:
+    """Rank probable root causes for the complaint category."""
+    entries = _ROOT_CAUSES.get(fields.get("complaint_type"), _DEFAULT_ROOT_CAUSES)
+    confidence = ["High", "Medium", "Low"]
+    return [
+        {
+            "category": cat,
+            "hypothesis": text,
+            "confidence": confidence[min(i, 2)],
+            "investigation_step": f"Review {cat.lower()} records for batch "
+            f"{fields.get('batch_number') or 'under investigation'} to confirm or exclude this cause.",
+        }
+        for i, (cat, text) in enumerate(entries)
+    ]
+
+
+def recommend_capa(fields: dict[str, Any], risk: dict[str, Any]) -> dict[str, Any]:
+    """Draft a CAPA proposal sized to the assessed risk."""
+    batch = fields.get("batch_number") or "the affected batch"
+    high_risk = (risk.get("risk_score") or 0) >= 60
+
+    corrective = [
+        f"Quarantine all remaining stock of batch {batch} and reconcile distribution records.",
+        "Complete the investigation and document the confirmed root cause.",
+    ]
+    preventive = [
+        "Update the governing SOP to close the identified procedure gap.",
+        "Retrain the affected operators and record training effectiveness.",
+    ]
+    if high_risk:
+        corrective.insert(0, "Place the product on hold and notify the Qualified Person.")
+        preventive.append("Add an in-process control with defined acceptance criteria at the failure point.")
+        preventive.append("Extend the review to other batches produced on the same equipment train.")
+
+    return {
+        "corrective_actions": corrective,
+        "preventive_actions": preventive,
+        "effectiveness_check": (
+            "Verify no recurrence across the next three commercial batches and review "
+            "complaint trending at the following Quality Management Review."
+        ),
+        "target_days": 30 if high_risk else 60,
+        "owner": "Quality Assurance",
+    }
+
+
 def assess_risk(text: str, fields: dict[str, Any]) -> dict[str, Any]:
     """Score risk from severity, complaint type and patient-safety language."""
     severity = fields.get("initial_severity") or "Minor"

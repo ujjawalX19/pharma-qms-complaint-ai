@@ -20,7 +20,8 @@ export const STAGES = [
   { at: 10, label: "Reading document content..." },
   { at: 35, label: "Extracting complaint fields..." },
   { at: 65, label: "Validating completeness against QMS requirements..." },
-  { at: 85, label: "Running AI Copilot risk assessment..." },
+  { at: 70, label: "Running AI Copilot risk assessment..." },
+  { at: 88, label: "Proposing root causes and CAPA..." },
 ];
 
 const initialState = {
@@ -34,6 +35,8 @@ const initialState = {
   modelUsed: null,
   trace: [],
   risk: null,
+  rootCauses: [],
+  capa: null,
   completenessScore: 0,
   missingFields: [],
   duplicateOf: [],
@@ -99,6 +102,8 @@ function intakeFulfilled(state, action) {
   state.modelUsed = r.model_used || (r.used_llm ? "LLM" : "rule-based fallback");
   state.trace = r.trace || [];
   state.risk = r.risk || null;
+  state.rootCauses = r.root_causes || [];
+  state.capa = r.capa || null;
   state.completenessScore = r.completeness_score ?? 0;
   state.missingFields = r.missing_fields || [];
   state.duplicateOf = r.duplicate_of || [];
@@ -129,6 +134,8 @@ function intakePending(state) {
   state.stageLabel = STAGES[0].label;
   state.error = null;
   state.risk = null;
+  state.rootCauses = [];
+  state.capa = null;
   state.duplicateOf = [];
 }
 

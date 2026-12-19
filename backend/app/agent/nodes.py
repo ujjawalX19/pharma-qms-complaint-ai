@@ -181,3 +181,78 @@ def risk_assess(state: ComplaintState) -> dict[str, Any]:
 
     risk["model_used"] = model_used
     return {"risk": risk, "trace": _note(state, "risk_assess")}
+
+
+# --------------------------------------------------------------------------
+# 5. root_cause - Root Cause Recommendation (bonus feature)
+# --------------------------------------------------------------------------
+_ROOT_CAUSE_SYSTEM = """You are a pharmaceutical QMS investigator proposing
+root-cause hypotheses for a customer complaint, before any investigation has
+run. Think in Ishikawa / 6M terms: Man, Machine, Material, Method,
+Measurement, Environment.
+
+Return ONLY a JSON object: {"root_causes": [ ... ]} where each entry has:
+  category             one of Man, Machine, Material, Method, Measurement, Environment
+  hypothesis           one sentence, specific to this product and defect
+  confidence           one of High, Medium, Low
+  investigation_step   the single record or check that would confirm or exclude it
+
+Give 2-4 hypotheses, most likely first. These are hypotheses to investigate,
+never stated conclusions."""
+
+
+def root_cause(state: ComplaintState) -> dict[str, Any]:
+    fields = state.get("fields", {})
+    parsed = complete_json(
+        _ROOT_CAUSE_SYSTEM,
+        "Complaint:\n"
+        + "\n".join(f"- {k}: {v}" for k, v in fields.items() if v)
+        + f"\n\nOriginal text:\n{state.get('raw_text', '')[:4000]}",
+    )
+
+    causes = parsed.get("root_causes") if isinstance(parsed, dict) else None
+    if not isinstance(causes, list) or not causes:
+        causes = fallback.recommend_root_causes(fields)
+
+    return {"root_causes": causes, "trace": _note(state, "root_cause")}
+
+
+# --------------------------------------------------------------------------
+# 6. capa - CAPA Recommendation (bonus feature)
+# --------------------------------------------------------------------------
+_CAPA_SYSTEM = """You are drafting a CAPA (Corrective And Preventive Action)
+proposal for a pharmaceutical customer complaint, for a quality officer to
+review and approve.
+
+Return ONLY a JSON object with:
+  corrective_actions   array of 2-4 actions that address this batch and lot
+  preventive_actions   array of 2-4 actions that stop recurrence systemically
+  effectiveness_check  one sentence on how effectiveness will be verified
+  target_days          integer, the closure target in days
+  owner                the function accountable, e.g. "Quality Assurance"
+
+Corrective actions fix what already happened; preventive actions change the
+system. Keep them specific and auditable, never generic."""
+
+
+def capa(state: ComplaintState) -> dict[str, Any]:
+    fields = state.get("fields", {})
+    risk = state.get("risk", {}) or {}
+
+    parsed = complete_json(
+        _CAPA_SYSTEM,
+        "Complaint:\n"
+        + "\n".join(f"- {k}: {v}" for k, v in fields.items() if v)
+        + f"\n\nRisk level: {risk.get('risk_level')} ({risk.get('risk_score')}/100)"
+        + "\n\nRoot-cause hypotheses:\n"
+        + "\n".join(
+            f"- [{c.get('category')}] {c.get('hypothesis')}"
+            for c in state.get("root_causes", [])
+            if isinstance(c, dict)
+        ),
+    )
+
+    if not isinstance(parsed, dict) or "corrective_actions" not in parsed:
+        parsed = fallback.recommend_capa(fields, risk)
+
+    return {"capa": parsed, "trace": _note(state, "capa_recommend")}

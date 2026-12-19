@@ -18,6 +18,8 @@ class ComplaintState(TypedDict, total=False):
     missing_fields: list[str]
     completeness_score: int     # 0-100
     risk: dict[str, Any]        # AI Copilot risk assessment
+    root_causes: list[dict[str, Any]]   # ranked root-cause hypotheses
+    capa: dict[str, Any]        # corrective and preventive action proposal
 
     # --- bookkeeping ---
     used_llm: bool

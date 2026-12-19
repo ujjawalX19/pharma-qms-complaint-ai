@@ -38,6 +38,8 @@ def _to_result(state: dict, db: Session, source_filename: str | None) -> IntakeR
     return IntakeResult(
         fields=fields,
         risk=state.get("risk"),
+        root_causes=state.get("root_causes") or [],
+        capa=state.get("capa"),
         model_used=risk.get("model_used") or ("rule-based" if not state.get("used_llm") else None),
         missing_fields=state.get("missing_fields", []),
         completeness_score=state.get("completeness_score", 0),

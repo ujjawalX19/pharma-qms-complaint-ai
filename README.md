@@ -42,16 +42,22 @@ decision — every extracted field stays editable.
 ## The LangGraph workflow
 
 ```
-START → ingest → extract → validate ─┬─(complete)→ risk_assess → END
-                                     └─(empty)───────────────────→ END
+START → ingest → extract → validate ─┬─(complete)→ risk_assess → root_cause → capa_recommend → END
+                                     └─(empty)─────────────────────────────────────────────── → END
 ```
 
 | Node | Responsibility |
 |---|---|
 | `ingest` | Normalise text, detect document kind (email / letter / lab report) |
-| `extract` | Structured extraction of all 14 form fields via `gemma2-9b-it` |
+| `extract` | Structured extraction of all 14 form fields |
 | `validate` | Completeness check against the fields a complaint cannot be triaged without |
 | `risk_assess` | Risk level, 0–100 score, patient-safety impact, reportability, next actions |
+| `root_cause` | Ranked root-cause hypotheses in Ishikawa/6M categories, each with the record that would confirm or exclude it |
+| `capa_recommend` | Corrective vs preventive actions, effectiveness check, owner and target |
+
+`root_cause` and `capa_recommend` are proposals for a quality officer to
+approve, never conclusions — a root cause is only established by a completed
+investigation, and the UI labels them accordingly.
 
 `validate` is a **conditional edge**: if extraction yielded nothing usable the
 graph short-circuits to `END` rather than asking the model to risk-assess an
@@ -153,14 +159,24 @@ Open <http://localhost:5173>. Vite proxies `/api` to port 8000.
 
 ## Bonus features implemented
 
+All six from the assignment's list:
+
 - **Complaint Completeness Checker** — scores the record against the fields
   required for triage and names what is missing, before saving.
 - **Duplicate Complaint Detection** — flags existing complaints sharing the
   same batch/lot number, so one defect does not open several investigations.
 - **AI Risk Classification** — the `risk_assess` node's level, score and
   reportability call.
-- **AI Copilot chat** — free-form questions answered against the extracted
-  complaint only, with an explicit "not in the data" answer rather than a guess.
+- **Complaint Summary** — the `description` field is a model-written factual
+  summary rather than the raw document text.
+- **Root Cause Recommendation** — ranked hypotheses by Ishikawa/6M category,
+  each paired with the record that would confirm or exclude it.
+- **CAPA Recommendation** — corrective actions for the affected batch,
+  preventive actions for the system, plus an effectiveness check and target.
+
+Plus an **AI Copilot chat** — free-form questions answered against the
+extracted complaint only, with an explicit "not in the data" answer rather
+than a guess.
 
 ---
 
@@ -207,6 +223,10 @@ frontend/
   four node names on a timer rather than reporting real byte progress.
 - **No authentication.** Out of scope for the assignment; a real QMS module
   would require audit trails and 21 CFR Part 11 compliant e-signatures.
+- **Root-cause and CAPA text is model-generated and unverified.** The model
+  will occasionally invent plausible specifics — a part number, an SOP ID —
+  that do not exist in your quality system. They are presented as proposals
+  for a reviewer precisely because of this; nothing is auto-approved.
 - **No migrations yet.** `Base.metadata.create_all` builds the schema on
   startup to keep local setup to one command. Alembic is installed as a
   dependency but not yet wired up; a production deployment would need it.

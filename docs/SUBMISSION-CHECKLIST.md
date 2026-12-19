@@ -32,14 +32,16 @@ Submission form: <https://forms.gle/jdbgLTnuS6EAMSAP6>
 | AI Copilot Risk Assessment | Done |
 | Save Complaint | Done |
 
-## Bonus features (4 of 6 from their list)
+## Bonus features — all 6 from their list
 
 - Complaint Completeness Checker
 - Duplicate Complaint Detection
 - AI Risk Classification
 - Complaint Summary (the `description` field is a model-written summary)
+- Root Cause Recommendation (`root_cause` node, Ishikawa/6M categories)
+- CAPA Recommendation (`capa_recommend` node, corrective vs preventive)
 
-Not implemented: Root Cause Recommendation, CAPA Recommendation.
+Plus an AI Copilot chat grounded on the extracted complaint.
 
 ---
 
