@@ -15,9 +15,9 @@ class Settings(BaseSettings):
     # Create a key at https://console.groq.com and put it in backend/.env
     groq_api_key: str = ""
 
-    # Mandated by the assignment. llama-3.3-70b-versatile is allowed for
-    # wider context, so it is kept configurable.
-    groq_model: str = "gemma2-9b-it"
+    # The assignment names gemma2-9b-it, which Groq has decommissioned.
+    # See README > Model selection. Override with GROQ_MODEL.
+    groq_model: str = "openai/gpt-oss-120b"
     groq_temperature: float = 0.0
 
     # When no API key is present the agent falls back to a deterministic
