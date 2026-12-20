@@ -1,6 +1,6 @@
 """Groq LLM access.
 
-The assignment mandates Groq's gemma2-9b-it. Until a GROQ_API_KEY is set the
+The assignment names Groq's gemma2-9b-it, since decommissioned (see README). Until a GROQ_API_KEY is set the
 module reports the LLM as unavailable and callers fall back to the
 rule-based extractor in app/agent/fallback.py, so the whole LangGraph
 workflow stays runnable and demonstrable offline.
